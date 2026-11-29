@@ -17,11 +17,10 @@ cubes.forEach((cube) => {
         startMouseX = e.clientX;
         startMouseY = e.clientY;
 
-        // Current offsets (cube uses position: relative with left/top)
         startLeft = parseFloat(cube.style.left) || 0;
         startTop = parseFloat(cube.style.top) || 0;
 
-        // Cube's on-screen rectangle at the moment of the click
+        // Cube's position on screen when the drag starts
         startRect = cube.getBoundingClientRect();
 
         cube.style.zIndex = "1000";
@@ -33,24 +32,24 @@ cubes.forEach((cube) => {
 document.addEventListener("mousemove", (e) => {
     if (!selectedItem) return;
 
-    // Container's rectangle, read fresh on every move (inside its border)
-    const box = container.getBoundingClientRect();
-    const boxLeft = box.left + container.clientLeft;
-    const boxTop = box.top + container.clientTop;
-    const boxRight = boxLeft + container.clientWidth;
-    const boxBottom = boxTop + container.clientHeight;
+    // The defined area: the container's bounding rectangle
+    const area = container.getBoundingClientRect();
 
-    // Where the cube's top-left corner would be on screen
-    let screenLeft = startRect.left + (e.clientX - startMouseX);
-    let screenTop = startRect.top + (e.clientY - startMouseY);
+    // How far the mouse has moved since the drag started
+    let dx = e.clientX - startMouseX;
+    let dy = e.clientY - startMouseY;
 
-    // Clamp so all four edges stay inside the container
-    screenLeft = Math.max(boxLeft, Math.min(screenLeft, boxRight - startRect.width));
-    screenTop = Math.max(boxTop, Math.min(screenTop, boxBottom - startRect.height));
+    // Limit the movement so each edge of the cube stays inside the area
+    const minDx = area.left - startRect.left;
+    const maxDx = area.right - startRect.right;
+    const minDy = area.top - startRect.top;
+    const maxDy = area.bottom - startRect.bottom;
 
-    // Convert the clamped screen position back to left/top offsets
-    selectedItem.style.left = `${startLeft + (screenLeft - startRect.left)}px`;
-    selectedItem.style.top = `${startTop + (screenTop - startRect.top)}px`;
+    dx = Math.max(minDx, Math.min(dx, maxDx));
+    dy = Math.max(minDy, Math.min(dy, maxDy));
+
+    selectedItem.style.left = `${startLeft + dx}px`;
+    selectedItem.style.top = `${startTop + dy}px`;
 });
 
 document.addEventListener("mouseup", () => {
