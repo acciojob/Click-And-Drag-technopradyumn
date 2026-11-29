@@ -18,6 +18,10 @@ body {
     font-family: sans-serif;
 }
 
+.items.active {
+    background: rgba(255,255,255,0.3);
+    cursor: grabbing;
+}
 .items {
     width: 100%;
     height: 800px;
@@ -26,16 +30,11 @@ body {
     position: relative;
     overflow: hidden;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-template-rows: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
     gap: 10px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.1);
     user-select: none;
-}
-
-.items.active {
-    background: rgba(255,255,255,0.3);
-    cursor: grabbing;
 }
 
 .item {
@@ -47,10 +46,13 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 40px;
-    color: rgba(0,0,0,0.15);
-    box-shadow: inset 0 0 0 5px rgba(0,0,0,0.15);
+    color: rgba(0, 0, 0, 0.15);
+    box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.15);
     cursor: grab;
     position: relative;
+    left: 0;
+    top: 0;
+    touch-action: none;
 }
 
 .item:nth-child(9n+1) { background: dodgerblue; }
