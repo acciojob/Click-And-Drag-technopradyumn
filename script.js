@@ -34,14 +34,10 @@ items.forEach((item) => {
 document.addEventListener("mousemove", (e) => {
     if (!selectedItem) return;
 
+    const maxX = container.clientWidth - selectedItem.offsetWidth;
+    const maxY = container.clientHeight - selectedItem.offsetHeight;
+
     const containerRect = container.getBoundingClientRect();
-    const itemRect = selectedItem.getBoundingClientRect();
-
-    const itemWidth = itemRect.width;
-    const itemHeight = itemRect.height;
-
-    const maxX = container.clientWidth - itemWidth;
-    const maxY = container.clientHeight - itemHeight;
 
     let x = e.clientX - containerRect.left - container.clientLeft - offsetX;
     let y = e.clientY - containerRect.top - container.clientTop - offsetY;
@@ -49,8 +45,8 @@ document.addEventListener("mousemove", (e) => {
     x = Math.max(0, Math.min(x, maxX));
     y = Math.max(0, Math.min(y, maxY));
 
-    selectedItem.style.left = x + "px";
-    selectedItem.style.top = y + "px";
+    selectedItem.style.left = `${x}px`;
+    selectedItem.style.top = `${y}px`;
 });
 
 document.addEventListener("mouseup", () => {
