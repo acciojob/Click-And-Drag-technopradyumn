@@ -6,11 +6,7 @@ let startMouseX = 0;
 let startMouseY = 0;
 let startLeft = 0;
 let startTop = 0;
-
-let minLeft = 0;
-let maxLeft = 0;
-let minTop = 0;
-let maxTop = 0;
+let startRect = null;
 
 cubes.forEach((cube) => {
     cube.addEventListener("mousedown", (e) => {
@@ -18,32 +14,15 @@ cubes.forEach((cube) => {
 
         selectedItem = cube;
 
-        const itemRect = cube.getBoundingClientRect();
-        const containerRect = container.getBoundingClientRect();
-        const cs = getComputedStyle(container);
-
-        const padLeft = parseFloat(cs.paddingLeft);
-        const padRight = parseFloat(cs.paddingRight);
-        const padTop = parseFloat(cs.paddingTop);
-        const padBottom = parseFloat(cs.paddingBottom);
-
-        // Allowed area (container content box) in viewport coordinates
-        const areaLeft = containerRect.left + container.clientLeft + padLeft;
-        const areaTop = containerRect.top + container.clientTop + padTop;
-        const areaRight = containerRect.left + container.clientLeft + container.clientWidth - padRight;
-        const areaBottom = containerRect.top + container.clientTop + container.clientHeight - padBottom;
-
         startMouseX = e.clientX;
         startMouseY = e.clientY;
 
+        // Current offsets (cube uses position: relative with left/top)
         startLeft = parseFloat(cube.style.left) || 0;
         startTop = parseFloat(cube.style.top) || 0;
 
-        // Limits for the cube's left/top offsets
-        minLeft = startLeft + (areaLeft - itemRect.left);
-        maxLeft = startLeft + (areaRight - itemRect.right);
-        minTop = startTop + (areaTop - itemRect.top);
-        maxTop = startTop + (areaBottom - itemRect.bottom);
+        // Cube's on-screen rectangle at the moment of the click
+        startRect = cube.getBoundingClientRect();
 
         cube.style.zIndex = "1000";
         cube.style.cursor = "grabbing";
@@ -54,15 +33,24 @@ cubes.forEach((cube) => {
 document.addEventListener("mousemove", (e) => {
     if (!selectedItem) return;
 
-    let newLeft = startLeft + (e.clientX - startMouseX);
-    let newTop = startTop + (e.clientY - startMouseY);
+    // Container's rectangle, read fresh on every move (inside its border)
+    const box = container.getBoundingClientRect();
+    const boxLeft = box.left + container.clientLeft;
+    const boxTop = box.top + container.clientTop;
+    const boxRight = boxLeft + container.clientWidth;
+    const boxBottom = boxTop + container.clientHeight;
 
-    // Keep the cube inside the container
-    newLeft = Math.max(minLeft, Math.min(newLeft, maxLeft));
-    newTop = Math.max(minTop, Math.min(newTop, maxTop));
+    // Where the cube's top-left corner would be on screen
+    let screenLeft = startRect.left + (e.clientX - startMouseX);
+    let screenTop = startRect.top + (e.clientY - startMouseY);
 
-    selectedItem.style.left = `${newLeft}px`;
-    selectedItem.style.top = `${newTop}px`;
+    // Clamp so all four edges stay inside the container
+    screenLeft = Math.max(boxLeft, Math.min(screenLeft, boxRight - startRect.width));
+    screenTop = Math.max(boxTop, Math.min(screenTop, boxBottom - startRect.height));
+
+    // Convert the clamped screen position back to left/top offsets
+    selectedItem.style.left = `${startLeft + (screenLeft - startRect.left)}px`;
+    selectedItem.style.top = `${startTop + (screenTop - startRect.top)}px`;
 });
 
 document.addEventListener("mouseup", () => {
@@ -72,5 +60,6 @@ document.addEventListener("mouseup", () => {
     selectedItem.style.cursor = "grab";
 
     selectedItem = null;
+    startRect = null;
     container.classList.remove("active");
 });
