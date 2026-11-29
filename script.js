@@ -1,5 +1,3 @@
-// Your code here.
-
 const container = document.querySelector(".items");
 const items = document.querySelectorAll(".item");
 
@@ -9,17 +7,21 @@ let offsetY = 0;
 
 items.forEach((item) => {
     item.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+
         selectedItem = item;
 
         const rect = item.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
 
         offsetX = e.clientX - rect.left;
         offsetY = e.clientY - rect.top;
 
         item.style.position = "absolute";
-        item.style.zIndex = 1000;
-
-        const containerRect = container.getBoundingClientRect();
+        item.style.width = rect.width + "px";
+        item.style.height = rect.height + "px";
+        item.style.margin = "0";
+        item.style.zIndex = "1000";
 
         item.style.left = rect.left - containerRect.left + container.scrollLeft + "px";
         item.style.top = rect.top - containerRect.top + container.scrollTop + "px";
@@ -33,11 +35,11 @@ document.addEventListener("mousemove", (e) => {
 
     const containerRect = container.getBoundingClientRect();
 
-    let x = e.clientX - containerRect.left + container.scrollLeft - offsetX;
-    let y = e.clientY - containerRect.top + container.scrollTop - offsetY;
-
-    const maxX = container.scrollWidth - selectedItem.offsetWidth;
+    const maxX = container.clientWidth - selectedItem.offsetWidth;
     const maxY = container.clientHeight - selectedItem.offsetHeight;
+
+    let x = e.clientX - containerRect.left - offsetX;
+    let y = e.clientY - containerRect.top - offsetY;
 
     x = Math.max(0, Math.min(x, maxX));
     y = Math.max(0, Math.min(y, maxY));
@@ -47,9 +49,10 @@ document.addEventListener("mousemove", (e) => {
 });
 
 document.addEventListener("mouseup", () => {
-    if (selectedItem) {
-        selectedItem.style.zIndex = "";
-        selectedItem = null;
-        container.classList.remove("active");
-    }
+    if (!selectedItem) return;
+
+    selectedItem.style.zIndex = "";
+    selectedItem = null;
+
+    container.classList.remove("active");
 });
