@@ -24,8 +24,8 @@ items.forEach((item) => {
         item.style.margin = "0";
         item.style.zIndex = "1000";
 
-        item.style.left = rect.left - containerRect.left + container.scrollLeft + "px";
-        item.style.top = rect.top - containerRect.top + container.scrollTop + "px";
+        item.style.left = rect.left - containerRect.left - container.clientLeft + "px";
+        item.style.top = rect.top - containerRect.top - container.clientTop + "px";
 
         container.classList.add("active");
     });
@@ -39,8 +39,8 @@ document.addEventListener("mousemove", (e) => {
     const maxX = container.clientWidth - selectedItem.offsetWidth;
     const maxY = container.clientHeight - selectedItem.offsetHeight;
 
-    let x = e.clientX - containerRect.left - offsetX;
-    let y = e.clientY - containerRect.top - offsetY;
+    let x = e.clientX - containerRect.left - container.clientLeft - offsetX;
+    let y = e.clientY - containerRect.top - container.clientTop - offsetY;
 
     x = Math.max(0, Math.min(x, maxX));
     y = Math.max(0, Math.min(y, maxY));
